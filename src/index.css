@@ -104,3 +104,24 @@
 .animate-heartbeat {
   animation: heartbeat 1.8s infinite ease-in-out;
 }
+
+/* Vinyl record spin animation */
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-disc {
+  animation: vinylSpin 4.2s linear infinite;
+  animation-play-state: paused;
+  background:
+    radial-gradient(circle at center, #c59b27 0 14%, #1a1612 15% 18%, #2b241d 19% 21%, #16120e 22% 33%, #2e261e 34% 36%, #14110d 37% 50%, #2a221b 51% 53%, #120f0c 54% 68%, #282019 69% 71%, #110e0b 72% 100%);
+}
+
+.vinyl-disc.is-spinning {
+  animation-play-state: running;
+}
