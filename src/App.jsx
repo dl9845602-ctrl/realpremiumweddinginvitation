@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Calendar, Clock, MapPin, ExternalLink, X, Volume2, VolumeX, Music } from 'lucide-react';
+import { Calendar, Clock, MapPin, ExternalLink, X, Volume2, VolumeX, CheckSquare } from 'lucide-react';
 
 import photo1 from '../photo1.jpg';
 import photo2 from '../photo2.jpg';
@@ -29,6 +29,8 @@ const PHOTOS = {
 };
 
 const KPAY_DISPLAY_NAME = 'Nyein Pyae Wa (****5316)';
+const RSVP_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSesKo2Q6M1XzKSTFO0IsHPVkzcitajDKzeR-Tj9JNr9XhWMNA/viewform?usp=header';
 
 const GoldDivider = () => (
   <div className="flex items-center justify-center gap-3 my-4 mx-auto w-3/4 max-w-[340px]">
@@ -36,6 +38,51 @@ const GoldDivider = () => (
     <div className="w-2 h-2 bg-[#c59b27] rotate-45" />
     <div className="flex-1 h-[1px] bg-gradient-to-r from-transparent via-[#c59b27] to-transparent" />
   </div>
+);
+
+const VinylMusicControl = ({ isPlaying, onToggle, compact = false }) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    aria-label={isPlaying ? 'Tap to turn off music' : 'Tap to play song'}
+    className={`group inline-flex flex-col items-center cursor-pointer transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98] ${
+      compact ? 'gap-1.5' : 'gap-2.5'
+    }`}
+  >
+    <div
+      className={`relative rounded-full flex items-center justify-center shadow-[0_10px_24px_rgba(46,38,31,0.28)] border-2 border-[#c59b27]/80 ${
+        compact ? 'w-14 h-14' : 'w-20 h-20 sm:w-24 sm:h-24'
+      }`}
+    >
+      <div
+        className={`vinyl-disc w-full h-full rounded-full flex items-center justify-center ${
+          isPlaying ? 'is-spinning' : ''
+        }`}
+      >
+        <div
+          className={`rounded-full bg-[#fffdf9] border border-[#8e680e] flex items-center justify-center ${
+            compact ? 'w-4 h-4' : 'w-6 h-6 sm:w-7 sm:h-7'
+          }`}
+        >
+          <div className="w-1.5 h-1.5 rounded-full bg-[#2e261f]" />
+        </div>
+      </div>
+
+      <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#fffdf9] border border-[#c59b27] text-[#8e680e] flex items-center justify-center shadow-sm">
+        {isPlaying ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+      </span>
+    </div>
+
+    <span
+      className={`font-cinzel font-semibold tracking-[1.8px] text-[#7c5809] ${
+        compact
+          ? 'text-[10px] bg-[#fffdf9]/95 px-2.5 py-0.5 rounded-full border border-[#c59b27]/60 shadow-sm'
+          : 'text-xs sm:text-sm uppercase'
+      }`}
+    >
+      {isPlaying ? 'Tap to turn off music' : 'Tap to play song'}
+    </span>
+  </button>
 );
 
 export default function App() {
@@ -139,19 +186,9 @@ export default function App() {
   return (
     <div className="w-full max-w-[1140px] mx-auto bg-[#fffdf9] min-h-screen relative overflow-x-hidden shadow-sm">
       {isOpened && (
-        <button
-          type="button"
-          onClick={toggleMusic}
-          aria-label={isPlaying ? 'Mute music' : 'Play music'}
-          title={isPlaying ? 'Pause Music' : 'Play Music'}
-          className="fixed top-4 right-4 z-50 w-10 h-10 rounded-full bg-[#fffdf9]/90 border border-[#c59b27]/70 text-[#8e680e] flex items-center justify-center shadow-[0_6px_18px_rgba(156,118,21,0.2)] hover:scale-105 transition-transform cursor-pointer"
-        >
-          {isPlaying ? (
-            <Volume2 className="w-4 h-4" />
-          ) : (
-            <VolumeX className="w-4 h-4" />
-          )}
-        </button>
+        <div className="fixed top-4 right-4 z-50">
+          <VinylMusicControl isPlaying={isPlaying} onToggle={toggleMusic} compact />
+        </div>
       )}
 
       {/* 1. SCROLL COVER PAGE */}
@@ -569,25 +606,11 @@ export default function App() {
             </div>
           </section>
 
-          {/* PAGE 8: OUR MEMORIES + SENT YOUR LOVE TO THE COUPLE */}
+          {/* PAGE 8: OUR MEMORIES + RSVP + SENT YOUR LOVE TO THE COUPLE */}
           <section className="bg-[#fbf5e8] px-4 sm:px-7 pt-14 pb-20 border-t border-[#f3e4bc] text-center">
             <div className="max-w-[900px] mx-auto">
-              <div className="mb-6 flex justify-center">
-                <button
-                  type="button"
-                  onClick={toggleMusic}
-                  style={{
-                    background: 'linear-gradient(135deg, #fffdf9 0%, #f7e7c0 100%)',
-                  }}
-                  className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-[#c59b27]/75 text-[#7c5809] shadow-[0_8px_22px_rgba(156,118,21,0.16)] hover:shadow-[0_10px_26px_rgba(156,118,21,0.26)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-300 cursor-pointer"
-                >
-                  <span className="w-7 h-7 rounded-full bg-[#c59b27]/15 border border-[#c59b27]/40 flex items-center justify-center">
-                    <Music className={`w-3.5 h-3.5 text-[#8e680e] ${isPlaying ? 'animate-pulse' : ''}`} />
-                  </span>
-                  <span className="font-cinzel text-xs sm:text-sm font-semibold tracking-[2px] uppercase">
-                    {isPlaying ? 'Tap to turn off music' : 'Tap to turn on music'}
-                  </span>
-                </button>
+              <div className="mb-8 flex justify-center">
+                <VinylMusicControl isPlaying={isPlaying} onToggle={toggleMusic} />
               </div>
 
               <h2 className="font-cinzel text-2xl sm:text-4xl font-bold tracking-[3px] text-[#8e680e]">
@@ -611,7 +634,28 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="w-full max-w-[460px] mx-auto mt-14 bg-white border-[1.5px] border-[#c59b27]/50 rounded-2xl px-6 py-9 shadow-[0_10px_26px_rgba(156,118,21,0.1)]">
+              {/* RSVP SECTION */}
+              <div className="w-full max-w-[520px] mx-auto mt-14 bg-white border-[1.5px] border-[#c59b27]/55 rounded-2xl px-6 py-9 shadow-[0_10px_26px_rgba(156,118,21,0.12)]">
+                <div className="font-cinzel text-xl sm:text-2xl font-bold tracking-[3px] text-[#8e680e] uppercase">
+                  RSVP
+                </div>
+                <GoldDivider />
+                <a
+                  href={RSVP_FORM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 rounded-xl border border-[#c59b27] text-[#6d4d06] font-cinzel font-bold text-sm sm:text-base tracking-[2px] uppercase shadow-[0_8px_20px_rgba(156,118,21,0.18)] hover:scale-[1.02] transition-transform"
+                  style={{
+                    background: 'linear-gradient(135deg, #fffdf9 0%, #f5e2b3 100%)',
+                  }}
+                >
+                  <CheckSquare className="w-5 h-5" />
+                  <span>Fill RSVP Form</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+
+              <div className="w-full max-w-[460px] mx-auto mt-10 bg-white border-[1.5px] border-[#c59b27]/50 rounded-2xl px-6 py-9 shadow-[0_10px_26px_rgba(156,118,21,0.1)]">
                 <div className="font-cinzel text-lg sm:text-2xl font-bold tracking-[3px] text-[#8e680e] uppercase">
                   SENT YOUR LOVE TO THE COUPLE
                 </div>
