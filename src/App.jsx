@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Calendar, Clock, MapPin, ExternalLink, X, Volume2, VolumeX, CheckSquare } from 'lucide-react';
+import { Calendar, Clock, MapPin, ExternalLink, X, Volume2, VolumeX, ChevronDown, QrCode, ChevronUp, ClipboardCheck } from 'lucide-react';
 
 import photo1 from '../photo1.jpg';
 import photo2 from '../photo2.jpg';
@@ -11,6 +11,9 @@ import photo7 from '../photo7.jpg';
 import photo8 from '../photo8.jpg';
 import kpayQr from '../kpay.jpg';
 import weddingSong from '../wedding-song.mp3';
+
+const RSVP_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSesKo2Q6M1XzKSTFO0IsHPVkzcitajDKzeR-Tj9JNr9XhWMNA/viewform?usp=header';
 
 const PHOTOS = {
   mainPhoto1: photo1,
@@ -29,8 +32,6 @@ const PHOTOS = {
 };
 
 const KPAY_DISPLAY_NAME = 'Nyein Pyae Wa (****5316)';
-const RSVP_FORM_URL =
-  'https://docs.google.com/forms/d/e/1FAIpQLSesKo2Q6M1XzKSTFO0IsHPVkzcitajDKzeR-Tj9JNr9XhWMNA/viewform?usp=header';
 
 const GoldDivider = () => (
   <div className="flex items-center justify-center gap-3 my-4 mx-auto w-3/4 max-w-[340px]">
@@ -40,49 +41,29 @@ const GoldDivider = () => (
   </div>
 );
 
-const VinylMusicControl = ({ isPlaying, onToggle, compact = false }) => (
-  <button
-    type="button"
-    onClick={onToggle}
-    aria-label={isPlaying ? 'Tap to turn off music' : 'Tap to play song'}
-    className={`group inline-flex flex-col items-center cursor-pointer transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98] ${
-      compact ? 'gap-1.5' : 'gap-2.5'
+const VinylDisc = ({ isPlaying, sizeClass = 'w-8 h-8' }) => (
+  <svg
+    viewBox="0 0 100 100"
+    aria-hidden="true"
+    className={`${sizeClass} shrink-0 rounded-full shadow-inner transition-transform ${
+      isPlaying ? 'animate-vinyl-spin' : ''
     }`}
+    style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}
   >
-    <div
-      className={`relative rounded-full flex items-center justify-center shadow-[0_10px_24px_rgba(46,38,31,0.28)] border-2 border-[#c59b27]/80 ${
-        compact ? 'w-14 h-14' : 'w-20 h-20 sm:w-24 sm:h-24'
-      }`}
-    >
-      <div
-        className={`vinyl-disc w-full h-full rounded-full flex items-center justify-center ${
-          isPlaying ? 'is-spinning' : ''
-        }`}
-      >
-        <div
-          className={`rounded-full bg-[#fffdf9] border border-[#8e680e] flex items-center justify-center ${
-            compact ? 'w-4 h-4' : 'w-6 h-6 sm:w-7 sm:h-7'
-          }`}
-        >
-          <div className="w-1.5 h-1.5 rounded-full bg-[#2e261f]" />
-        </div>
-      </div>
-
-      <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#fffdf9] border border-[#c59b27] text-[#8e680e] flex items-center justify-center shadow-sm">
-        {isPlaying ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-      </span>
-    </div>
-
-    <span
-      className={`font-cinzel font-semibold tracking-[1.8px] text-[#7c5809] ${
-        compact
-          ? 'text-[10px] bg-[#fffdf9]/95 px-2.5 py-0.5 rounded-full border border-[#c59b27]/60 shadow-sm'
-          : 'text-xs sm:text-sm uppercase'
-      }`}
-    >
-      {isPlaying ? 'Tap to turn off music' : 'Tap to play song'}
-    </span>
-  </button>
+    <circle cx="50" cy="50" r="49" fill="#18181b" stroke="#c59b27" strokeWidth="2.5" />
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#3f3f46" strokeWidth="1.2" />
+    <circle cx="50" cy="50" r="32" fill="none" stroke="#52525b" strokeWidth="1" />
+    <circle cx="50" cy="50" r="25" fill="none" stroke="#3f3f46" strokeWidth="1.2" />
+    <path
+      d="M 18 26 A 40 40 0 0 1 68 13"
+      fill="none"
+      stroke="rgba(255,255,255,0.22)"
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
+    <circle cx="50" cy="50" r="16" fill="#eab308" stroke="#854d0e" strokeWidth="1.5" />
+    <circle cx="50" cy="50" r="4.5" fill="#18181b" />
+  </svg>
 );
 
 export default function App() {
@@ -90,6 +71,7 @@ export default function App() {
   const [introStage, setIntroStage] = useState(0);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showKpayQr, setShowKpayQr] = useState(false);
   const audioRef = useRef(null);
 
   const [timeLeft, setTimeLeft] = useState({
@@ -186,9 +168,18 @@ export default function App() {
   return (
     <div className="w-full max-w-[1140px] mx-auto bg-[#fffdf9] min-h-screen relative overflow-x-hidden shadow-sm">
       {isOpened && (
-        <div className="fixed top-4 right-4 z-50">
-          <VinylMusicControl isPlaying={isPlaying} onToggle={toggleMusic} compact />
-        </div>
+        <button
+          type="button"
+          onClick={toggleMusic}
+          aria-label={isPlaying ? 'သီချင်းပိတ်ရန်နှိပ်ပါ' : 'သီချင်းဖွင့်ရန်နှိပ်ပါ'}
+          title={isPlaying ? 'သီချင်းပိတ်ရန်နှိပ်ပါ' : 'သီချင်းဖွင့်ရန်နှိပ်ပါ'}
+          className="fixed top-4 right-4 z-50 w-12 h-12 rounded-full bg-[#fffdf9]/95 border border-[#c59b27]/80 flex items-center justify-center shadow-[0_6px_18px_rgba(156,118,21,0.25)] hover:scale-105 transition-transform cursor-pointer relative"
+        >
+          <VinylDisc isPlaying={isPlaying} sizeClass="w-10 h-10" />
+          <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#fffdf9] border border-[#c59b27] text-[#8e680e] flex items-center justify-center shadow-sm">
+            {isPlaying ? <Volume2 className="w-2.5 h-2.5" /> : <VolumeX className="w-2.5 h-2.5" />}
+          </span>
+        </button>
       )}
 
       {/* 1. SCROLL COVER PAGE */}
@@ -354,6 +345,22 @@ export default function App() {
                     </div>
                   )
                 )}
+              </div>
+            </div>
+
+            {/* Premium Scroll Hint under Calendar */}
+            <div className="mt-8 flex flex-col items-center gap-2.5 animate-scroll-hint select-none">
+              <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/85 border border-[#c59b27]/50 shadow-[0_6px_18px_rgba(156,118,21,0.12)] backdrop-blur-[2px]">
+                <span className="w-1.5 h-1.5 rotate-45 bg-[#c59b27]" />
+                <span className="font-padauk text-xs sm:text-sm font-bold tracking-[0.6px] text-[#7c5809]">
+                  အောက်ကိုဆွဲပြီးဖတ်ပေးပါနော်
+                </span>
+                <span className="w-1.5 h-1.5 rotate-45 bg-[#c59b27]" />
+              </div>
+
+              <div className="flex flex-col items-center -space-y-2 text-[#8e680e]/85">
+                <ChevronDown className="w-4 h-4" strokeWidth={1.8} />
+                <ChevronDown className="w-4 h-4 opacity-55" strokeWidth={1.8} />
               </div>
             </div>
           </section>
@@ -582,7 +589,11 @@ export default function App() {
               </h2>
               <GoldDivider />
 
-              <div className="w-full max-w-[820px] mx-auto mt-6 rounded-2xl overflow-hidden border-[1.5px] border-[#c59b27]/50 shadow-[0_10px_26px_rgba(0,0,0,0.08)] bg-white">
+              <p className="font-padauk text-sm sm:text-base font-bold text-[#7c5809] mt-3 mb-4">
+                ခန်းမနေရာကိုမြေပုံလေးထောက်ကြည့်ပေးပါနော်
+              </p>
+
+              <div className="w-full max-w-[820px] mx-auto mt-2 rounded-2xl overflow-hidden border-[1.5px] border-[#c59b27]/50 shadow-[0_10px_26px_rgba(0,0,0,0.08)] bg-white">
                 <iframe
                   title="Mya Kay Kay Pakokku Map"
                   src="https://maps.google.com/maps?q=Pakokku&t=&z=14&ie=UTF8&iwloc=&output=embed"
@@ -609,8 +620,20 @@ export default function App() {
           {/* PAGE 8: OUR MEMORIES + RSVP + SENT YOUR LOVE TO THE COUPLE */}
           <section className="bg-[#fbf5e8] px-4 sm:px-7 pt-14 pb-20 border-t border-[#f3e4bc] text-center">
             <div className="max-w-[900px] mx-auto">
-              <div className="mb-8 flex justify-center">
-                <VinylMusicControl isPlaying={isPlaying} onToggle={toggleMusic} />
+              <div className="mb-6 flex justify-center">
+                <button
+                  type="button"
+                  onClick={toggleMusic}
+                  style={{
+                    background: 'linear-gradient(135deg, #fffdf9 0%, #f7e7c0 100%)',
+                  }}
+                  className="inline-flex items-center gap-3 px-6 py-2.5 rounded-full border border-[#c59b27]/75 text-[#7c5809] shadow-[0_8px_22px_rgba(156,118,21,0.16)] hover:shadow-[0_10px_26px_rgba(156,118,21,0.26)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-300 cursor-pointer"
+                >
+                  <VinylDisc isPlaying={isPlaying} sizeClass="w-8 h-8" />
+                  <span className="font-padauk text-xs sm:text-sm font-bold tracking-[0.6px]">
+                    {isPlaying ? 'သီချင်းပိတ်ရန်နှိပ်ပါ' : 'သီချင်းဖွင့်ရန်နှိပ်ပါ'}
+                  </span>
+                </button>
               </div>
 
               <h2 className="font-cinzel text-2xl sm:text-4xl font-bold tracking-[3px] text-[#8e680e]">
@@ -634,47 +657,82 @@ export default function App() {
                 ))}
               </div>
 
-              {/* RSVP SECTION */}
-              <div className="w-full max-w-[520px] mx-auto mt-14 bg-white border-[1.5px] border-[#c59b27]/55 rounded-2xl px-6 py-9 shadow-[0_10px_26px_rgba(156,118,21,0.12)]">
-                <div className="font-cinzel text-xl sm:text-2xl font-bold tracking-[3px] text-[#8e680e] uppercase">
+              {/* RSVP FORM CARD */}
+              <div className="w-full max-w-[520px] mx-auto mt-14 bg-white border-[1.5px] border-[#c59b27]/50 rounded-2xl px-6 py-9 shadow-[0_10px_26px_rgba(156,118,21,0.1)]">
+                <div className="font-cinzel text-lg sm:text-2xl font-bold tracking-[3px] text-[#8e680e] uppercase">
                   RSVP
                 </div>
                 <GoldDivider />
+
+                <p className="font-padauk text-sm sm:text-[15.5px] leading-[1.95] text-[#4b3f33] mt-3 mb-6">
+                  ဘဝရဲ့ အပျော်ရွှင်ဆုံးနေ့လေးကို ချစ်ရသူတွေနဲ့အတူ ဖြတ်သန်းချင်ပါတယ်။ နေရာထိုင်ခင်းနဲ့ ဧည့်ခံမှုတွေ အဆင်ပြေအောင် တက်ရောက်နိုင်၊ မတက်ရောက်နိုင်ကို အကြောင်းပြန်ပေးဖို့ မမေ့ပါနဲ့နော်
+                </p>
+
                 <a
                   href={RSVP_FORM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 rounded-xl border border-[#c59b27] text-[#6d4d06] font-cinzel font-bold text-sm sm:text-base tracking-[2px] uppercase shadow-[0_8px_20px_rgba(156,118,21,0.18)] hover:scale-[1.02] transition-transform"
                   style={{
-                    background: 'linear-gradient(135deg, #fffdf9 0%, #f5e2b3 100%)',
+                    background: 'linear-gradient(135deg, #fffdf9 0%, #f7e7c0 100%)',
                   }}
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full border border-[#c59b27]/80 text-[#7c5809] shadow-[0_6px_18px_rgba(156,118,21,0.16)] hover:shadow-[0_10px_24px_rgba(156,118,21,0.24)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-300"
                 >
-                  <CheckSquare className="w-5 h-5" />
-                  <span>Fill RSVP Form</span>
-                  <ExternalLink className="w-4 h-4" />
+                  <ClipboardCheck className="w-4 h-4 text-[#8e680e]" />
+                  <span className="font-padauk text-sm sm:text-base font-bold">
+                    အကြောင်းပြန်ရန်နှိပ်ပါ
+                  </span>
+                  <ExternalLink className="w-4 h-4 text-[#8e680e]" />
                 </a>
               </div>
 
+              {/* SENT YOUR LOVE TO THE COUPLE */}
               <div className="w-full max-w-[460px] mx-auto mt-10 bg-white border-[1.5px] border-[#c59b27]/50 rounded-2xl px-6 py-9 shadow-[0_10px_26px_rgba(156,118,21,0.1)]">
                 <div className="font-cinzel text-lg sm:text-2xl font-bold tracking-[3px] text-[#8e680e] uppercase">
                   SENT YOUR LOVE TO THE COUPLE
                 </div>
                 <GoldDivider />
 
-                <div
-                  onClick={() => setSelectedPhoto(PHOTOS.kpayQr)}
-                  className="w-[210px] sm:w-[235px] mx-auto my-4 p-2.5 bg-[#fffdf9] border border-[#c59b27]/45 rounded-xl shadow-sm cursor-pointer hover:scale-[1.02] transition-transform"
-                >
-                  <img
-                    src={PHOTOS.kpayQr}
-                    alt="KBZPay QR Code"
-                    className="w-full h-auto object-contain rounded-lg block"
-                  />
-                </div>
+                <p className="font-padauk text-sm sm:text-[15.5px] leading-[1.95] text-[#4b3f33] mt-3 mb-6">
+                  မင်္ဂလာပွဲသို့ ကြွရောက်ချီးမြှင့်ခြင်းအား အထူးကျေးဇူးတင်ရှိပါသည်။ အကြောင်းအမျိုးမျိုးကြောင့် မတက်ရောက်နိုင်သူများနှင့် အဝေးမှ ဆုတောင်းမေတ္တာ ပို့သလိုသူများအတွက်
+                </p>
 
-                <div className="mt-3 font-cinzel text-base sm:text-lg font-bold text-[#2e261f]">
-                  {KPAY_DISPLAY_NAME}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowKpayQr((prev) => !prev)}
+                  style={{
+                    background: 'linear-gradient(135deg, #fffdf9 0%, #f7e7c0 100%)',
+                  }}
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full border border-[#c59b27]/80 text-[#7c5809] shadow-[0_6px_18px_rgba(156,118,21,0.16)] hover:shadow-[0_10px_24px_rgba(156,118,21,0.24)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-300 cursor-pointer"
+                >
+                  <QrCode className="w-4 h-4 text-[#8e680e]" />
+                  <span className="font-padauk text-sm sm:text-base font-bold">
+                    {showKpayQr ? 'KPay QR ပိတ်ရန်နှိပ်ပါ' : 'KPay QR ယူရန်နှိပ်ပါ'}
+                  </span>
+                  {showKpayQr ? (
+                    <ChevronUp className="w-4 h-4 text-[#8e680e]" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-[#8e680e]" />
+                  )}
+                </button>
+
+                {showKpayQr && (
+                  <div className="mt-6 animate-page-in">
+                    <div
+                      onClick={() => setSelectedPhoto(PHOTOS.kpayQr)}
+                      className="w-[210px] sm:w-[235px] mx-auto my-2 p-2.5 bg-[#fffdf9] border border-[#c59b27]/45 rounded-xl shadow-sm cursor-pointer hover:scale-[1.02] transition-transform"
+                    >
+                      <img
+                        src={PHOTOS.kpayQr}
+                        alt="KBZPay QR Code"
+                        className="w-full h-auto object-contain rounded-lg block"
+                      />
+                    </div>
+
+                    <div className="mt-3 font-cinzel text-base sm:text-lg font-bold text-[#2e261f]">
+                      {KPAY_DISPLAY_NAME}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </section>
